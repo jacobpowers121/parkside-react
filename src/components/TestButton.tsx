@@ -1,27 +1,34 @@
-type ButtonColor = 'blue' | 'green' | 'red' | 'black';
+export const ButtonColor = {
+    BLUE: 'blue',
+    GREEN: 'green',
+    RED: 'red',
+    BLACK: 'black',
+} as const;
 
-type TestButtonProps = {
+export type ButtonColor = typeof ButtonColor[keyof typeof ButtonColor];
+
+export interface ButtonProps {
     buttonText: string;
     buttonColor?: ButtonColor;
     onClick?: () => void;
-};
+}
 
-function TestButton({ buttonText, buttonColor, onClick }: TestButtonProps) {
+function TestButton(buttonProps: ButtonProps) {
     return (
         <button
             type="button"
-            onClick={onClick}
+            onClick={buttonProps.onClick}
             style={{
                 borderRadius: '25px',
                 border: '1px solid black',
                 maxWidth: '100px',
                 height: '50px',
                 fontSize: '16px',
-                backgroundColor: buttonColor || 'black',
+                backgroundColor: buttonProps.buttonColor || 'black',
                 color: 'white'
             }}
         >
-            {buttonText}
+            {buttonProps.buttonText}
         </button>
     );
 }
