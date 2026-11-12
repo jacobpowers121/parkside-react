@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# parkside-react-ts
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small React + TypeScript project built with [Vite](https://vite.dev), used for the React section of class.
 
-Currently, two official plugins are available:
+It renders three `TestButton` components in different colors and counts how many times they've been clicked.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Getting started
 
-## React Compiler
+You need [Node.js](https://nodejs.org) 22 or newer.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173. The page reloads in the browser when you save a file.
+
+## Scripts
+
+| Command             | What it does                                         |
+| ------------------- | ---------------------------------------------------- |
+| `npm run dev`       | Start the dev server                                 |
+| `npm run typecheck` | Check the TypeScript types without building          |
+| `npm run lint`      | Lint the code with oxlint                            |
+| `npm run build`     | Type-check and build a production bundle in `dist/`  |
+| `npm run preview`   | Serve the production bundle locally                  |
+
+## Where things are
+
+- `src/main.tsx`: mounts the React app onto the page
+- `src/App.tsx`: the top-level component; holds the click count
+- `src/components/TestButton.tsx`: a reusable button with typed props
+
+## JavaScript vs. TypeScript
+
+This project started out in JavaScript. The last JS version is tagged `js-version`, so you can see exactly what changed in the conversion:
+
+```bash
+git diff js-version -- src
+```
