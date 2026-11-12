@@ -21,7 +21,6 @@ Then open http://localhost:5173. The page reloads in the browser when you save a
 | ------------------- | ---------------------------------------------------- |
 | `npm run dev`       | Start the dev server                                 |
 | `npm run typecheck` | Check the TypeScript types without building          |
-| `npm run lint`      | Lint the code with oxlint                            |
 | `npm run build`     | Type-check and build a production bundle in `dist/`  |
 | `npm run preview`   | Serve the production bundle locally                  |
 
