@@ -4,7 +4,7 @@ import { fetchCurrentWeather, type CurrentWeather } from '../api/weatherApi.ts';
 export class WeatherStore {
     // Observable state: any observer component that reads these re-renders when they change.
     weather: CurrentWeather | null = null;
-    isLoading = false;
+    isLoading: boolean = false;
     error: string | null = null;
 
     constructor() {
