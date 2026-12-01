@@ -8,37 +8,51 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import { useStores } from '../stores/StoreContext.tsx';
+import type { City } from '../types/City.ts';
 
 export type WeatherCardProps = {
-    city: string;
-    latitude: number;
-    longitude: number;
+    city: City;
+    onRemove: (cityId: string) => void;
 };
 
 // observer() makes this component re-render whenever store values it reads change.
 const WeatherCard = observer(function WeatherCard(weatherCardProps: WeatherCardProps) {
     const { weatherStore } = useStores();
+    const { city, onRemove } = weatherCardProps;
 
-    // Fetch once when the component mounts (or when the location changes).
+    // Fetch when the card mounts (or when it's given a different city).
     useEffect(() => {
-        weatherStore.loadWeather(weatherCardProps.latitude, weatherCardProps.longitude);
-    }, [weatherStore, weatherCardProps.latitude, weatherCardProps.longitude]);
+        weatherStore.loadWeather(city);
+    }, [weatherStore, city]);
 
-    if (weatherStore.isLoading) return <CircularProgress aria-label="Loading weather" />;
-    if (weatherStore.error) return <Alert severity="error">{weatherStore.error}</Alert>;
-    if (!weatherStore.weather) return null;
+    const weather = weatherStore.getWeather(city.id);
+    const error = weatherStore.getError(city.id);
+    const isLoading = weatherStore.isLoading(city.id);
 
     return (
         <Card sx={{ width: 320 }}>
             <CardContent>
-                <Typography variant="h5" component="h2" gutterBottom>
-                    Weather in {weatherCardProps.city}
+                <Typography variant="h5" component="h2">
+                    {city.name}
                 </Typography>
-                <Typography variant="body1">{weatherStore.summary}</Typography>
+                {city.region && (
+                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                        {city.region}
+                    </Typography>
+                )}
+
+                {isLoading && <CircularProgress size={24} aria-label={`Loading weather for ${city.name}`} />}
+                {error && <Alert severity="error">{error}</Alert>}
+                {!isLoading && weather && (
+                    <Typography variant="body1">{weatherStore.getSummary(city.id)}</Typography>
+                )}
             </CardContent>
             <CardActions>
-                <Button size="small" onClick={() => weatherStore.loadWeather(weatherCardProps.latitude, weatherCardProps.longitude)}>
+                <Button size="small" onClick={() => weatherStore.loadWeather(city)}>
                     Refresh
+                </Button>
+                <Button size="small" color="error" onClick={() => onRemove(city.id)}>
+                    Remove
                 </Button>
             </CardActions>
         </Card>

@@ -1,44 +1,67 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchCurrentWeather, type CurrentWeather } from '../api/weatherApi.ts';
+import type { City } from '../types/City.ts';
 
 export class WeatherStore {
-    // Observable state: any observer component that reads these re-renders when they change.
-    weather: CurrentWeather | null = null;
-    isLoading: boolean = false;
-    error: string | null = null;
+    // Observable state, keyed by city id so every card has its own data.
+    // (With a single `weather` field, every card would read and overwrite the same value.)
+    weatherByCity = new Map<string, CurrentWeather>();
+    errorByCity = new Map<string, string>();
+    loadingCities = new Set<string>();
 
     constructor() {
-        // Makes fields observable, getters computed, and methods actions.
-        makeAutoObservable(this);   
+        // Makes fields observable (Maps and Sets too), getters computed, and methods actions.
+        makeAutoObservable(this);
     }
 
-    // Computed value: derived from state, cached until `weather` changes.
-    get summary(): string {
-        if (!this.weather) return '';
-        return `${Math.round(this.weather.temperature_2m)}°F, wind ${Math.round(this.weather.wind_speed_10m)} mph`;
+    getWeather(cityId: string): CurrentWeather | undefined {
+        return this.weatherByCity.get(cityId);
+    }
+
+    getError(cityId: string): string | undefined {
+        return this.errorByCity.get(cityId);
+    }
+
+    isLoading(cityId: string): boolean {
+        return this.loadingCities.has(cityId);
+    }
+
+    getSummary(cityId: string): string {
+        const weather = this.weatherByCity.get(cityId);
+        if (!weather) return '';
+        return `${Math.round(weather.temperature_2m)}°F, wind ${Math.round(weather.wind_speed_10m)} mph`;
     }
 
     // Action: the only place state changes.
-    async loadWeather(latitude: number, longitude: number) {
-        if (this.isLoading) return; // skip duplicate calls (StrictMode runs effects twice in dev)
+    async loadWeather(city: City) {
+        // Skip duplicate calls for the same city (StrictMode runs effects twice in dev).
+        // Other cities can still load at the same time.
+        if (this.loadingCities.has(city.id)) return;
 
-        this.isLoading = true;
-        this.error = null;
+        this.loadingCities.add(city.id);
+        this.errorByCity.delete(city.id);
 
         try {
-            const weather = await fetchCurrentWeather(latitude, longitude);
+            const weather: CurrentWeather = await fetchCurrentWeather(city.latitude, city.longitude);
             // Code after an `await` is no longer inside the action, so wrap state changes in runInAction.
             runInAction(() => {
-                this.weather = weather;
+                this.weatherByCity.set(city.id, weather);
             });
         } catch (err) {
             runInAction(() => {
-                this.error = err instanceof Error ? err.message : 'Something went wrong';
+                this.errorByCity.set(city.id, err instanceof Error ? err.message : 'Something went wrong');
             });
         } finally {
             runInAction(() => {
-                this.isLoading = false;
+                this.loadingCities.delete(city.id);
             });
         }
+    }
+
+    // Forget a city's data when it's removed from the dashboard.
+    removeCity(cityId: string) {
+        this.weatherByCity.delete(cityId);
+        this.errorByCity.delete(cityId);
+        this.loadingCities.delete(cityId);
     }
 }
