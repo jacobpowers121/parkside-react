@@ -15,14 +15,22 @@ export type WeatherCardProps = {
     onRemove: (cityId: string) => void;
 };
 
+const REFRESH_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
+
 // observer() makes this component re-render whenever store values it reads change.
 const WeatherCard = observer(function WeatherCard(weatherCardProps: WeatherCardProps) {
     const { weatherStore } = useStores();
     const { city, onRemove } = weatherCardProps;
 
-    // Fetch when the card mounts (or when it's given a different city).
+    // Fetch when the card mounts (or when it's given a different city), then every 10 minutes.
     useEffect(() => {
         weatherStore.loadWeather(city);
+
+        const intervalId = setInterval(() => weatherStore.loadWeather(city), REFRESH_INTERVAL_MS);
+
+        // Cleanup: React runs this when the card is removed (or before re-running the effect).
+        // Without it, the timer keeps fetching weather for a card that's no longer on screen.
+        return () => clearInterval(intervalId);
     }, [weatherStore, city]);
 
     const weather = weatherStore.getWeather(city.id);

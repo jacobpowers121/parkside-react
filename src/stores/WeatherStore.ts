@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { fetchCurrentWeather, type CurrentWeather } from '../api/weatherApi.ts';
 import type { City } from '../types/City.ts';
+import { describeWeather } from '../utils/describeWeather.ts';
 
 export class WeatherStore {
     // Observable state, keyed by city id so every card has its own data.
@@ -29,7 +30,7 @@ export class WeatherStore {
     getSummary(cityId: string): string {
         const weather = this.weatherByCity.get(cityId);
         if (!weather) return '';
-        return `${Math.round(weather.temperature_2m)}°F, wind ${Math.round(weather.wind_speed_10m)} mph`;
+        return `${describeWeather(weather.weather_code)}, ${Math.round(weather.temperature_2m)}°F, wind ${Math.round(weather.wind_speed_10m)} mph`;
     }
 
     // Action: the only place state changes.

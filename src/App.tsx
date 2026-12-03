@@ -4,6 +4,8 @@ import Stack from '@mui/material/Stack'
 import TestButton, { ButtonColor, type ButtonProps } from './components/TestButton.tsx'
 import WeatherCard, { type WeatherCardProps } from './components/WeatherCard.tsx'
 import AddCityForm from './components/AddCityForm.tsx'
+import ThemeToggle from './components/ThemeToggle.tsx'
+import { useLocalStorage } from './hooks/useLocalStorage.ts'
 import { useStores } from './stores/StoreContext.tsx'
 import type { City } from './types/City.ts'
 
@@ -33,9 +35,9 @@ function App() {
     onClick: handleClick
   }
 
-  // The list of cities lives in React state. We never change the array in place:
-  // adding and removing both create a NEW array so React notices the change.
-  const [cities, setCities] = useState<City[]>(initialCities);
+  // The list of cities lives in React state, saved to localStorage so it survives a reload.
+  // We never change the array in place: adding and removing both create a NEW array so React notices the change.
+  const [cities, setCities] = useLocalStorage<City[]>('cities', initialCities);
 
   const handleAddCity = (city: City) => {
     setCities((current) =>
@@ -51,6 +53,7 @@ function App() {
   return (
     <Container maxWidth="sm" sx={{ py: 2 }}>
       <Stack spacing={6} sx={{ alignItems: 'flex-start' }}>
+        <ThemeToggle />
         <TestButton {...buttonProps} />
         <AddCityForm onAdd={handleAddCity} />
         <Stack spacing={2}>
