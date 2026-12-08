@@ -15,7 +15,7 @@ const theme = createTheme({
                 primary: { main: '#1565c0' },   // blue
                 secondary: { main: '#00897b' }, // teal
                 background: {
-                    default: '#f5f7fa',         // page
+                    default: '#f4f6fb',         // page
                     paper: '#ffffff',           // cards
                 },
             },
@@ -26,13 +26,35 @@ const theme = createTheme({
                 secondary: { main: '#80cbc4' },
                 background: {
                     default: '#0f1720',
-                    paper: '#1b2530',
+                    paper: '#17212c',
                 },
             },
         },
     },
     shape: {
         borderRadius: 12, // rounder corners on cards, buttons and inputs
+    },
+    typography: {
+        // The operating system's own UI font: looks native everywhere, nothing to download.
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        h4: { fontWeight: 700, letterSpacing: '-0.02em' },
+        h6: { fontWeight: 600 },
+        button: { textTransform: 'none', fontWeight: 600 }, // MUI buttons are UPPERCASE by default
+    },
+    // Component defaults: change how every Card (or Button...) looks, in one place.
+    components: {
+        MuiCard: {
+            defaultProps: { variant: 'outlined' }, // a thin border instead of a drop shadow
+        },
+        MuiPaper: {
+            styleOverrides: {
+                // theme.vars holds the CSS variables, so the border color follows light/dark mode.
+                outlined: ({ theme }) => ({ borderColor: theme.vars.palette.divider }),
+            },
+        },
+        MuiTooltip: {
+            defaultProps: { arrow: true },
+        },
     },
 });
 

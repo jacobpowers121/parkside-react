@@ -1,4 +1,5 @@
 import { useColorScheme } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 // Import each icon from its own path (not `import { ... } from '@mui/icons-material'`)
@@ -8,6 +9,9 @@ import LightModeIcon from '@mui/icons-material/LightMode';
 import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
 
 type Mode = 'light' | 'system' | 'dark';
+
+const toggleSx = { gap: 0.75, px: 1.25 };
+const labelSx = { display: { xs: 'none', md: 'inline' } };
 
 // Lets the user pick light, dark, or "system" (follow the operating system setting).
 // MUI's useColorScheme() switches the scheme and remembers the choice in localStorage for us.
@@ -28,17 +32,18 @@ function ThemeToggle() {
                 if (newMode) setMode(newMode);
             }}
         >
-            <ToggleButton value="light" sx={{ gap: 0.75 }}>
+            {/* On phones, show only the icons (aria-label still names each button for screen readers). */}
+            <ToggleButton value="light" aria-label="Light" sx={toggleSx}>
                 <LightModeIcon fontSize="small" />
-                Light
+                <Box component="span" sx={labelSx}>Light</Box>
             </ToggleButton>
-            <ToggleButton value="system" sx={{ gap: 0.75 }}>
+            <ToggleButton value="system" aria-label="System" sx={toggleSx}>
                 <SettingsBrightnessIcon fontSize="small" />
-                System
+                <Box component="span" sx={labelSx}>System</Box>
             </ToggleButton>
-            <ToggleButton value="dark" sx={{ gap: 0.75 }}>
+            <ToggleButton value="dark" aria-label="Dark" sx={toggleSx}>
                 <DarkModeIcon fontSize="small" />
-                Dark
+                <Box component="span" sx={labelSx}>Dark</Box>
             </ToggleButton>
         </ToggleButtonGroup>
     );

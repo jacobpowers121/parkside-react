@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import { searchCity } from '../api/geocodingApi.ts';
 import type { City } from '../types/City.ts';
 
@@ -45,17 +48,34 @@ function AddCityForm({ onAdd }: AddCityFormProps) {
     };
 
     return (
-        <Stack component="form" onSubmit={handleSubmit} spacing={1} sx={{ width: 320 }}>
+        <Stack component="form" onSubmit={handleSubmit} spacing={1} sx={{ width: '100%', maxWidth: 520 }}>
             <Stack direction="row" spacing={1}>
                 <TextField
-                    label="City"
+                    placeholder="Add a city, e.g. Denver"
+                    aria-label="City"
                     size="small"
                     value={cityName}
                     onChange={(event) => setCityName(event.target.value)}
                     disabled={isSearching}
-                    sx={{ flexGrow: 1 }}
+                    sx={{ flexGrow: 1, '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}
+                    // slotProps passes props to the parts inside TextField; here, an icon at the start of the input.
+                    slotProps={{
+                        input: {
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon fontSize="small" />
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
                 />
-                <Button type="submit" variant="contained" disabled={isSearching || !cityName.trim()}>
+                <Button
+                    type="submit"
+                    variant="contained"
+                    disableElevation
+                    startIcon={<AddIcon />}
+                    disabled={isSearching || !cityName.trim()}
+                >
                     {isSearching ? 'Adding…' : 'Add'}
                 </Button>
             </Stack>
